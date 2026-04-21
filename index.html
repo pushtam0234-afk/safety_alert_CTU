@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Safety Alert App</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════
+       BACKGROUND EFFECTS
+  ═══════════════════════════════════════ -->
+  <div class="bg-grid"></div>
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="scanline"></div>
+
+  <!-- ═══════════════════════════════════════
+       SCREEN: HOME
+  ═══════════════════════════════════════ -->
+  <section id="screen-home" class="screen active">
+    <div class="card">
+      <div class="card-tag">⬡ SYSTEM ONLINE</div>
+      <h1 class="hero-title">Safety<br />Alert App</h1>
+      <p class="hero-sub">Help, even when you can't ask for it.</p>
+ 
+      <!-- ── EMERGENCY CONTACT SECTION (NEW) ── -->
+      <div class="ec-section">
+        <div class="ec-label">
+          <span class="ec-icon">📞</span>
+          <span>Emergency Contact</span>
+        </div>
+        <div class="ec-input-row">
+          <input
+            type="tel"
+            id="ec-input"
+            class="ec-input"
+            placeholder="Enter phone number"
+            maxlength="15"
+          />
+          <button class="btn-save" id="btn-save-contact">Save</button>
+        </div>
+        <div class="ec-saved hidden" id="ec-saved-display">
+          <span class="ec-saved-label">Saved:</span>
+          <span class="ec-saved-num" id="ec-saved-num">—</span>
+          <button class="ec-clear-btn" id="btn-clear-contact">✕</button>
+        </div>
+      </div>
+      <!-- ── END EMERGENCY CONTACT ── -->
+
+      <div class="btn-stack">
+        <button class="btn btn-primary" id="btn-monitor">
+          <span class="btn-icon">📡</span>
+          <span>Start Monitoring</span>
+          <span class="btn-arrow">→</span>
+        </button>
+
+        <!-- SOS BUTTON (NEW) -->
+        <button class="btn btn-sos" id="btn-sos">
+          <span class="btn-icon">🆘</span>
+          <span>SOS — Send Emergency Alert</span>
+          <span class="btn-arrow">→</span>
+        </button>
+
+        <button class="btn btn-danger" id="btn-simulate">
+          <span class="btn-icon">⚡</span>
+          <span>Simulate Emergency</span>
+          <span class="btn-arrow">→</span>
+        </button>
+        <button class="btn btn-ghost" id="btn-secret">
+          <span class="btn-icon">🔒</span>
+          <span>Secret Trigger</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </div>
+      <p class="card-footer">Hackathon Demo · Smart Safety System</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SCREEN: MONITORING
+  ═══════════════════════════════════════ -->
+  <section id="screen-monitoring" class="screen">
+    <div class="card">
+      <button class="back-btn" id="back-from-monitor">← Home</button>
+
+      <div class="monitor-center">
+        <!-- Pulsing ring animation -->
+        <div class="pulse-wrap">
+          <div class="pulse-ring r1"></div>
+          <div class="pulse-ring r2"></div>
+          <div class="pulse-ring r3"></div>
+          <div class="pulse-core">💚</div>
+        </div>
+
+        <div class="monitor-label">Monitoring Active</div>
+        <div class="monitor-time" id="live-time">00:00:00</div>
+
+        <!-- Animated heartbeat bar -->
+        <div class="hb-wrap">
+          <svg class="hb-svg" viewBox="0 0 300 40" preserveAspectRatio="none">
+            <polyline class="hb-line"
+              points="0,20 30,20 45,5 55,35 65,5 75,35 90,20 130,20 145,5 155,35 165,5 175,35 190,20 300,20" />
+          </svg>
+        </div>
+
+        <div class="status-pills">
+          <span class="pill pill-green">● GPS Active</span>
+          <span class="pill pill-blue">● Network OK</span>
+        </div>
+
+        <button class="btn btn-ghost" id="btn-checkin" style="margin-top:24px">
+          <span class="btn-icon">⚡</span>
+          <span>Trigger Check-in</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SCREEN: ALERT
+  ═══════════════════════════════════════ -->
+  <section id="screen-alert" class="screen">
+    <div class="card card-alert">
+      <!-- Red pulsing icon -->
+      <div class="alert-icon-wrap">
+        <div class="alert-ring"></div>
+        <div class="alert-core">🚨</div>
+      </div>
+
+      <h2 class="alert-title">Emergency Alert<br />Triggered</h2>
+
+      <!-- SOS status pill (shown when triggered via SOS button) -->
+      <div class="sos-sent-pill hidden" id="sos-sent-pill">
+        🆘 Emergency Alert Sent
+      </div>
+
+      <!-- Location fetch box -->
+      <div class="loc-card" id="loc-card">
+        <div class="loc-row" id="loc-status-row">
+          <span class="loc-icon">📍</span>
+          <span id="loc-status-text" class="loc-loading">Fetching location<span class="dots"></span></span>
+        </div>
+        <div class="loc-row hidden" id="loc-lat-row">
+          <span class="loc-icon">⬆</span>
+          <span class="loc-label">Latitude</span>
+          <span class="loc-val" id="loc-lat">—</span>
+        </div>
+        <div class="loc-row hidden" id="loc-lng-row">
+          <span class="loc-icon">➡</span>
+          <span class="loc-label">Longitude</span>
+          <span class="loc-val" id="loc-lng">—</span>
+        </div>
+        <div class="loc-row hidden" id="loc-acc-row">
+          <span class="loc-icon">🎯</span>
+          <span class="loc-label">Accuracy</span>
+          <span class="loc-val" id="loc-acc">—</span>
+        </div>
+        <!-- Google Maps link row (NEW) -->
+        <div class="loc-row hidden" id="loc-maps-row">
+          <span class="loc-icon">🗺</span>
+          <a class="loc-maps-link" id="loc-maps-link" href="#" target="_blank" rel="noopener">
+            Open in Google Maps
+          </a>
+        </div>
+      </div>
+
+      <!-- SMS send status (NEW) -->
+      <div class="sms-status hidden" id="sms-status"></div>
+
+      <!-- Success / error message -->
+      <div class="alert-pill hidden" id="alert-success-pill">
+        ✓ Location shared with emergency contact
+      </div>
+      <div class="alert-pill alert-pill-error hidden" id="alert-error-pill">
+        ⚠ Alert sent — location unavailable
+      </div>
+
+      <button class="btn btn-ghost" id="back-from-alert" style="margin-top:8px">
+        ← Return to Safety Dashboard
+      </button>
+
+      <p class="card-footer" style="color:rgba(255,100,100,0.4)">
+        Emergency services notified · Stay calm
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SCREEN: SECRET KEYPAD
+  ═══════════════════════════════════════ -->
+  <section id="screen-secret" class="screen">
+    <div class="card">
+      <button class="back-btn" id="back-from-secret">← Home</button>
+
+      <div class="card-tag">🔒 SILENT EMERGENCY TRIGGER</div>
+      <h2 class="screen-title">Secret Keypad</h2>
+      <p class="screen-sub">Enter the 4-digit code to trigger an alert silently, without drawing attention.</p>
+
+      <!-- Dot display -->
+      <div class="kp-display" id="kp-display">
+        <div class="kp-dots" id="kp-dots">
+          <span class="kd" data-i="0"></span>
+          <span class="kd" data-i="1"></span>
+          <span class="kd" data-i="2"></span>
+          <span class="kd" data-i="3"></span>
+        </div>
+        <span class="kp-hint" id="kp-hint">0 / 4</span>
+      </div>
+
+      <!-- Number grid -->
+      <div class="keypad-grid" id="keypad-grid">
+        <button class="key-btn" data-key="1">1</button>
+        <button class="key-btn" data-key="2">2</button>
+        <button class="key-btn" data-key="3">3</button>
+        <button class="key-btn" data-key="4">4</button>
+        <button class="key-btn" data-key="5">5</button>
+        <button class="key-btn" data-key="6">6</button>
+        <button class="key-btn" data-key="7">7</button>
+        <button class="key-btn" data-key="8">8</button>
+        <button class="key-btn" data-key="9">9</button>
+        <button class="key-btn key-clear" id="kp-clear">⌫</button>
+        <button class="key-btn" data-key="0">0</button>
+        <button class="key-btn key-ok" id="kp-ok">OK</button>
+      </div>
+
+      <p class="card-footer">Hint: try the default code</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       MODAL: EMERGENCY POPUP
+  ═══════════════════════════════════════ -->
+  <div class="modal-overlay hidden" id="modal-overlay">
+    <div class="modal-card" id="modal-card">
+
+      <!-- Normal state -->
+      <div id="modal-normal">
+        <div class="modal-icon">⚠️</div>
+        <h3 class="modal-title">Are you safe?</h3>
+        <p class="modal-sub">Respond before the timer expires</p>
+
+        <!-- Countdown ring (SVG) -->
+        <div class="cd-wrap">
+          <svg class="cd-svg" viewBox="0 0 80 80">
+            <circle class="cd-track" cx="40" cy="40" r="32"/>
+            <circle class="cd-ring" id="cd-ring" cx="40" cy="40" r="32"/>
+          </svg>
+          <div class="cd-num" id="cd-num">10</div>
+        </div>
+
+        <div class="modal-btn-row">
+          <button class="btn btn-success" id="btn-yes">✓ YES, safe</button>
+          <button class="btn btn-danger"  id="btn-no">✕ NO, help!</button>
+        </div>
+
+        <p class="modal-hint" id="modal-hint">Auto-alerting in 10 seconds...</p>
+      </div>
+
+      <!-- Escalation state (hidden initially) -->
+      <div id="modal-escalate" class="hidden">
+        <div class="esc-icon">🚨</div>
+        <h3 class="modal-title" style="color:var(--red)">No Response Detected</h3>
+        <p class="modal-sub">Preparing emergency alert<span class="dots"></span></p>
+        <p class="modal-sub" style="margin-top:8px;font-size:13px">
+          Fetching location and alerting emergency contacts...
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCHUjH-9NuZYH7JUTPqcY44nzt8j_NKtZE",
+  authDomain: "securityproject-a5974.firebaseapp.com",
+  projectId: "securityproject-a5974",
+  storageBucket: "securityproject-a5974.firebasestorage.app",
+  messagingSenderId: "840568440786",
+  appId: "1:840568440786:web:cf002fc3cb37bd415baa0b",
+  measurementId: "G-2FGFS0B7NW"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+</body>
+</html>
